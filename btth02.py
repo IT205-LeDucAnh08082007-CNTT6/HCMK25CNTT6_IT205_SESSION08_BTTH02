@@ -1,5 +1,5 @@
 # ==============================================================================
-# 1. PHÂN TÍCH VÀ THIẾT KẾ GIẢI PHÁP (HỆ THỐNG QUẢN LÝ SẢN PHẨM SHOPEE)
+# 1. PHÂN TÍCH VÀ THIẾT KẾ GIẢI PHÁP (HỆ THỐNG QUẢN LÝ VÀ CHUẨN HÓA SẢN PHẨM SHOPEE)
 # ==============================================================================
 #
 # --- PHÂN TÍCH INPUT/OUTPUT ---
@@ -23,6 +23,9 @@
 #   + Chức năng 4: Số lượng từ khóa xuất hiện và chuỗi mô tả mới sau khi được thay thế thành công.
 #
 # --- ĐỀ XUẤT GIẢI PHÁP ---
+# - Khai báo và khởi tạo giá trị chuỗi rỗng mặc định ban đầu cho các biến quản lý dữ liệu 
+#   (`shop_name`, `disc`) ở ngay đầu chương trình nhằm đảm bảo các chức năng chạy độc lập, 
+#   ngăn chặn hoàn toàn lỗi sập hệ thống (NameError) khi người dùng truy cập thẳng vào chức năng 2 và 4.
 # - Quản lý chương trình bằng vòng lặp vô hạn `while True` và cấu trúc rẽ nhánh `match-case` 
 #   để xử lý lựa chọn chức năng, đảm bảo hệ thống không bị crash khi nhập sai.
 # - Sử dụng phương thức `.strip()` để làm sạch khoảng trắng hai đầu của dữ liệu nhập vào.
@@ -36,20 +39,21 @@
 #   ràng buộc của mã giảm giá (khoảng trắng, độ dài, viết hoa toàn bộ bằng `.isupper()`, chữ số bằng `.isalnum()`).
 #
 # --- THIẾT KẾ THUẬT TOÁN (LUỒNG CHƯƠNG TRÌNH) ---
-# - Bước 1: Khởi động vòng lặp vô hạn và in giao diện menu trực quan.
-# - Bước 2: Nhận lựa chọn từ người dùng thông qua biến `choice`.
-# - Bước 3: Kiểm tra giá trị của `choice`:
+# - Bước 1: Khởi tạo giá trị chuỗi rỗng cho các biến dữ liệu cốt lõi ngoài vòng lặp.
+# - Bước 2: Khởi động vòng lặp vô hạn và in giao diện menu trực quan.
+# - Bước 3: Nhận lựa chọn từ người dùng thông qua biến `choice`.
+# - Bước 4: Kiểm tra giá trị của `choice`:
 #   + Nếu choice == "1": Nhập các biến shop_name, product_name, disc, category, keywords -> 
 #     Kiểm tra tên shop rỗng và mô tả rỗng -> Tách chuỗi từ khóa bằng .split(", ") -> 
 #     Xuất kết quả phân tích dữ liệu sản phẩm lên console.
-#   + Nếu choice == "2": Lấy giá trị biến shop_name hiện tại -> Biến đổi loại bỏ khoảng trắng, 
-#     viết thường, thay khoảng trắng thành dấu '-' -> Kiểm tra nếu chưa có tiền tố "shop-" thì cộng chuỗi 
-#     vào phía trước -> In kết quả tên shop chuẩn hóa.
-#   + Nếu choice == "3": Nhập new_voucher -> Kiểm tra tuần tự 6 điều kiện (rỗng, khoảng trắng, 
-#     độ dài từ 6-12, viết hoa toàn bộ, chỉ chứa chữ/số, bắt đầu bằng SALE) -> Nếu hợp lệ thì cộng dồn chuỗi 
-#     vào biến voucher_list.
-#   + Nếu choice == "4": Nhập chuỗi search và replace -> Kiểm tra nếu search có trong disc 
-#     thì đếm số lần xuất hiện trước bằng .count(), sau đó thay thế bằng .replace() -> In kết quả mô tả mới.
+#   + Nếu choice == "2": Kiểm tra nếu shop_name rỗng thì yêu cầu người dùng chạy chức năng 1. 
+#     Ngược lại, thực hiện chuẩn hóa viết thường, thay khoảng trắng thành dấu '-' -> 
+#     Kiểm tra nếu chưa có tiền tố "shop-" thì cộng chuỗi vào phía trước -> In kết quả.
+#   + Nếu choice == "3": Nhập new_voucher -> Kiểm tra tuần tự các điều kiện ràng buộc 
+#     của voucher -> Nếu hợp lệ thì cộng dồn chuỗi vào biến voucher_list.
+#   + Nếu choice == "4": Kiểm tra nếu disc rỗng thì yêu cầu người dùng chạy chức năng 1. 
+#     Ngược lại, nhập chuỗi search và replace -> Kiểm tra nếu search có trong disc thì 
+#     đếm số lần xuất hiện trước bằng .count(), sau đó thay thế bằng .replace() -> In kết quả mới.
 #   + Nếu choice == "5": In thông báo thoát và gọi lệnh `break` để chấm dứt vòng lặp.
 #   + Các trường hợp khác: In thông báo lựa chọn không hợp lệ và quay lại menu ban đầu.
 #
@@ -57,6 +61,8 @@
 # 2. TRIỂN KHAI CODE PYTHON
 # ==============================================================================
 
+shop_name = ""
+disc = ""
 voucher_list = ""
 
 while True:
@@ -102,6 +108,10 @@ while True:
             print(f"Mô tả sản phẩm chuyển sang chữ hoa: {disc.upper()}")
             
         case "2":
+            if shop_name == "":
+                print("Chưa có dữ liệu tên Shop. Vui lòng chạy chức năng 1 trước.")
+                continue
+                
             shop_clean = shop_name.lower().replace(" ", "-")
             if not shop_clean.startswith("shop-"):
                 shop_clean = "shop-" + shop_clean
@@ -133,6 +143,10 @@ while True:
                 print(f"Danh sách mã giảm giá hiện tại: {voucher_list}")
                 
         case "4":
+            if disc == "":
+                print("Chưa có dữ liệu mô tả sản phẩm để tìm kiếm. Vui lòng chạy chức năng 1 trước.")
+                continue
+                
             search = input("Nhập từ khóa cần tìm: ")
             replace = input("Nhập từ khóa thay thế: ")
             if search in disc:
